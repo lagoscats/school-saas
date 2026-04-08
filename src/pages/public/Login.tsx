@@ -12,6 +12,15 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [savedEmails, setSavedEmails] = useState<string[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  
+  useEffect(() => {
+  const stored = localStorage.getItem("saved_emails");
+  if (stored) {
+    setSavedEmails(JSON.parse(stored));
+  }
+}, []);
 
   // ✅ Redirect when authenticated
   useEffect(() => {
@@ -26,6 +35,17 @@ const Login = () => {
     e.preventDefault();
     setError("");
     setSubmitting(true);
+
+    await login(email, password);
+
+// ✅ Save email (no duplicates)
+const updatedEmails = [
+  email,
+  ...savedEmails.filter((e) => e !== email),
+].slice(0, 5); // keep last 5
+
+localStorage.setItem("saved_emails", JSON.stringify(updatedEmails));
+setSavedEmails(updatedEmails);
 
     try {
       await login(email, password);
@@ -66,17 +86,42 @@ const Login = () => {
         <form onSubmit={handleSubmit}>
           
           {/* Email */}
-          <div className="mb-4">
-            <label className="block text-sm mb-1">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
-              placeholder="Enter your email"
-            />
-          </div>
+          <div className="mb-4 relative">
+  <label className="block text-sm mb-1">Email</label>
+
+  <input
+    type="email"
+    value={email}
+    onChange={(e) => setEmail(e.target.value)}
+    onFocus={() => setShowSuggestions(true)}
+    onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
+    required
+    className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+    placeholder="Enter your email"
+  />
+
+  {/* 🔥 Suggestions Dropdown */}
+  {showSuggestions && savedEmails.length > 0 && (
+    <motion.div
+      initial={{ opacity: 0, y: -5 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="absolute top-full left-0 w-full bg-white border rounded-lg shadow-md mt-1 z-10"
+    >
+      {savedEmails.map((item, i) => (
+        <div
+          key={i}
+          onClick={() => {
+            setEmail(item);
+            setShowSuggestions(false);
+          }}
+          className="px-3 py-2 text-sm hover:bg-gray-100 cursor-pointer"
+        >
+          {item}
+        </div>
+      ))}
+    </motion.div>
+  )}
+</div>
 
           {/* Password */}
           <div className="mb-4">

@@ -7,8 +7,12 @@ import Register from "@/pages/public/Register";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import DashboardHome from "@/pages/dashboard/DashboardHome";
 import Schools from "@/pages/dashboard/Schools";
+import Users from "@/pages/dashboard/Users";
 
-import { ProtectedRoute } from "@/routes/ProtectedRoute";
+import Admissions from "@/pages/public/Admissions";
+import SchoolPortal from "@/pages/public/SchoolPortal";
+
+import ProtectedRoute from "@/routes/ProtectedRoute";
 
 function AppRouter() {
   return (
@@ -20,7 +24,11 @@ function AppRouter() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
-        {/* Dashboard (NESTED ROUTES) */}
+        {/* ✅ Public Admissions routes (OUTSIDE dashboard) */}
+        <Route path="/admissions" element={<Admissions />} />
+        <Route path="/admissions/:slug" element={<SchoolPortal />} />
+
+        {/* Dashboard */}
         <Route
           path="/dashboard"
           element={
@@ -29,10 +37,9 @@ function AppRouter() {
             </ProtectedRoute>
           }
         >
-
           <Route index element={<DashboardHome />} />
           <Route path="schools" element={<Schools />} />
-
+          <Route path="users" element={<Users />} />
         </Route>
 
         {/* Fallback */}

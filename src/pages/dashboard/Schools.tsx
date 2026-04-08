@@ -1,92 +1,196 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { supabase } from "@/lib/supabaseClient";
 import DataTable from "@/components/ui/DataTable";
 import AddSchoolModal from "@/components/modals/AddSchoolModal";
 
 type School = {
+  id: string;
   name: string;
-  users: number;
-  status: string;
+  address: string;
+  phone: string;
+  type: string;
+  hero_image?: string;
+  state?: string;
+  slug?: string;
+  created_at?: string;
 };
 
 const Schools = () => {
+  const [schools, setSchools] = useState<School[]>([]);
+  const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<School | null>(null);
+  const [saving, setSaving] = useState(false);
 
-  // ✅ Make data dynamic (FIX SAVE ISSUE)
-  const [schools, setSchools] = useState<School[]>([
-    { name: "Green Valley School", users: 120, status: "Active" },
-    { name: "Bright Future Academy", users: 80, status: "Inactive" },
-  ]);
-
-  const columns = [
-    { header: "School Name", accessor: "name" as const },
-    { header: "Users", accessor: "users" as const },
-    { header: "Status", accessor: "status" as const },
-  ];
-
-  // ✅ Handle new school creation
-  const handleSuccess = (newSchool?: any) => {
-    if (newSchool) {
-      setSchools((prev) => [
-        ...prev,
-        {
-          name: newSchool.name,
-          users: 0,
-          status: "Active",
-        },
-      ]);
-    }
-
-    setModalOpen(false);
+  // ✅ Edit handler
+  const handleEdit = (school: School) => {
+    setEditing(school);
+    setModalOpen(true);
   };
 
+  // 🔹 Fetch schools
+  const fetchSchools = async () => {
+    setLoading(true);
+
+    const { data, error } = await supabase
+      .from("schools")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Fetch error:", error);
+    } else {
+      setSchools((data as School[]) || []);
+    }
+
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchSchools();
+
+    const channel = supabase
+      .channel("schools")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "schools" },
+        () => fetchSchools()
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
+  // 🔹 Add / Update school
+  const handleSaveSchool = async (data: any) => {
+    setSaving(true);
+
+    const slug = data.name
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, "")
+      .replace(/\s+/g, "-");
+
+    try {
+      if (editing) {
+        // ✅ UPDATE
+        const { error } = await supabase
+          .from("schools")
+          .update({
+            name: data.name,
+            address: data.address,
+            phone: data.phone,
+            type: data.type,
+            state: data.state,
+          })
+          .eq("id", editing.id);
+
+        if (error) throw error;
+      } else {
+        // ✅ INSERT
+        const { error } = await supabase.from("schools").insert([
+          {
+            name: data.name,
+            address: data.address,
+            phone: data.phone,
+            type: data.type,
+            state: data.state || "Unknown",
+            slug,
+          },
+        ]);
+
+        if (error) throw error;
+      }
+
+      setModalOpen(false);
+      setEditing(null);
+    } catch (err) {
+      console.error("Save error:", err);
+      alert("Something went wrong while saving.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // 🔹 Delete
+  const handleDelete = async (id: string) => {
+    const confirmDelete = window.confirm("Are you sure you want to delete this school?");
+    if (!confirmDelete) return;
+
+    const { error } = await supabase
+      .from("schools")
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      console.error("Delete error:", error);
+      alert("Failed to delete school");
+      return;
+    }
+
+    setSchools((prev) => prev.filter((s) => s.id !== id));
+  };
+
+  const columns = [
+    { header: "Name", accessor: "name" as keyof School },
+    { header: "Address", accessor: "address" as keyof School },
+    { header: "Phone", accessor: "phone" as keyof School },
+    { header: "Type", accessor: "type" as keyof School },
+    { header: "Actions", accessor: "actions" as any },
+  ];
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="space-y-6"
-    >
-      {/* 🔹 Header */}
-      <div className="flex justify-between items-center bg-white p-4 rounded-xl shadow-sm">
-        <div>
-          <h1 className="text-2xl font-bold">Schools</h1>
-          <p className="text-gray-500 text-sm">
-            Manage all schools on the platform
-          </p>
-        </div>
+    <div className="p-6 space-y-6">
+      {/* Header */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex justify-between items-center"
+      >
+        <h1 className="text-2xl font-bold">Schools</h1>
 
         <motion.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          onClick={() => setModalOpen(true)}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-sm transition"
+          onClick={() => {
+            setEditing(null);
+            setModalOpen(true);
+          }}
+          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow"
         >
           + Add School
         </motion.button>
-      </div>
-
-      {/* 🔹 Table or Empty State */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="bg-white p-4 rounded-xl shadow-sm"
-      >
-        {schools.length > 0 ? (
-          <DataTable data={schools} columns={columns} />
-        ) : (
-          <div className="text-center py-10 text-gray-400">
-            No schools yet. Click “Add School” to get started.
-          </div>
-        )}
       </motion.div>
 
-      {/* 🔹 Modal */}
+      {/* Table */}
+      {loading ? (
+        <div className="animate-pulse text-gray-400">
+          Loading schools...
+        </div>
+      ) : (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          <DataTable
+            data={schools}
+            columns={columns}
+            onDelete={handleDelete}
+            onEdit={handleEdit}
+          />
+        </motion.div>
+      )}
+
+      {/* Modal */}
       <AddSchoolModal
         isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        onSuccess={handleSuccess}
+        onClose={() => {
+          setModalOpen(false);
+          setEditing(null);
+        }}
+        onSubmit={handleSaveSchool}
+        editingSchool={editing}
       />
-    </motion.div>
+    </div>
   );
 };
 

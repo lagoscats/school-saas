@@ -1,28 +1,54 @@
 {
   "compilerOptions": {
+    /* =========================
+       BASIC SETTINGS
+    ========================= */
     "target": "ESNext",
-    "useDefineForClassFields": true,
     "lib": ["DOM", "DOM.Iterable", "ESNext"],
-    "allowJs": false,
-    "skipLibCheck": true,
-    "esModuleInterop": false,
-    "allowSyntheticDefaultImports": true,
-    "strict": true,
-    "forceConsistentCasingInFileNames": true,
     "module": "ESNext",
     "moduleResolution": "Bundler",
+
+    /* =========================
+       REACT + JSX
+    ========================= */
+    "jsx": "react-jsx",
+    "useDefineForClassFields": true,
+
+    /* =========================
+       STRICTNESS (GOOD FOR SaaS)
+    ========================= */
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+
+    /* =========================
+       MODULE RESOLUTION
+    ========================= */
+    "esModuleInterop": false,
+    "allowSyntheticDefaultImports": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
 
-    // ✅ THIS IS THE FIX
-    "jsx": "react-jsx",
+    /* =========================
+       PERFORMANCE
+    ========================= */
+    "skipLibCheck": true,
 
-    // ✅ alias support
+    /* =========================
+       PATH ALIAS (IMPORTANT)
+    ========================= */
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"]
-    }
+    },
+
+    /* =========================
+       CONSISTENCY
+    ========================= */
+    "forceConsistentCasingInFileNames": true
   },
+
   "include": ["src"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

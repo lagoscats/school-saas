@@ -1,25 +1,35 @@
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { ReactNode } from "react";
 
-const ProtectedRoute = ({ children, requiredRoles }: any) => {
-  const { user, roles, loading } = useAuth();
+interface ProtectedRouteProps {
+  children: ReactNode;
+  requiredRoles?: string[];
+}
 
-  if (loading) return <div>Loading...</div>;
+const ProtectedRoute = ({ children, requiredRoles }: ProtectedRouteProps) => {
+  const { user, roles = [], loading } = useAuth(); // ✅ default empty array
 
-  // 🔥 If no user → ALWAYS kick out
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        Loading...
+      </div>
+    );
+  }
+
   if (!user) {
     return <Navigate to="/login" replace />;
   }
 
-  // 🔥 Role protection
   if (
     requiredRoles &&
-    !requiredRoles.some((role: string) => roles.includes(role))
+    !requiredRoles.some((role) => roles.includes(role)) // ✅ no optional chaining needed now
   ) {
     return <Navigate to="/" replace />;
   }
 
-  return children;
+  return <>{children}</>;
 };
 
 export default ProtectedRoute;

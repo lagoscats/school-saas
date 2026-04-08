@@ -2,10 +2,11 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import PageWrapper from "@/components/animations/PageWrapper";
 import { motion } from "framer-motion";
+import LiveSchoolsSection from "@/components/sections/LiveSchoolsSection";
 
-// 🔥 Animation Variants
+// 🔥 Animations
 const fadeUp = {
-  hidden: { opacity: 0, y: 40 },
+  hidden: { opacity: 0, y: 50 },
   show: { opacity: 1, y: 0 },
 };
 
@@ -17,18 +18,38 @@ const stagger = {
   },
 };
 
+const floating = {
+  animate: {
+    y: [0, -10, 0],
+    transition: {
+      duration: 4,
+      repeat: Infinity,
+    },
+  },
+};
+
 const Home = () => {
   return (
     <PageWrapper>
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gray-50 overflow-hidden">
 
         {/* 🔥 HERO */}
-        <section className="text-center py-28 px-6 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 text-white">
+        <section className="relative text-center py-28 px-6 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 text-white">
+
+          {/* 🔥 Animated Background Glow */}
+          <div className="absolute inset-0 opacity-20">
+            <motion.div
+              animate={{ scale: [1, 1.2, 1] }}
+              transition={{ duration: 10, repeat: Infinity }}
+              className="w-96 h-96 bg-white rounded-full blur-3xl mx-auto"
+            />
+          </div>
+
           <motion.div
             variants={stagger}
             initial="hidden"
             animate="show"
-            className="max-w-4xl mx-auto"
+            className="relative max-w-4xl mx-auto"
           >
             <motion.h1
               variants={fadeUp}
@@ -70,6 +91,7 @@ const Home = () => {
         </section>
 
         {/* 🔥 FEATURES */}
+        
         <section
           id="features"
           className="py-20 px-6 max-w-6xl mx-auto text-center"
@@ -112,9 +134,18 @@ const Home = () => {
                 <motion.div
                   key={i}
                   variants={fadeUp}
-                  whileHover={{ y: -5 }}
-                  className="p-6 bg-white rounded-xl shadow hover:shadow-xl transition"
+                  whileHover={{ y: -10 }}
+                  className="p-6 bg-white rounded-xl shadow hover:shadow-2xl transition relative overflow-hidden"
                 >
+                  {/* Floating icon effect */}
+                  <motion.div
+                    variants={floating}
+                    animate="animate"
+                    className="text-3xl mb-4"
+                  >
+                    🚀
+                  </motion.div>
+
                   <h3 className="font-bold text-lg">{item.title}</h3>
                   <p className="text-gray-600 mt-2">{item.desc}</p>
                 </motion.div>
@@ -123,11 +154,11 @@ const Home = () => {
           </motion.div>
         </section>
 
+{/* 🔥 LIVE SCHOOLS */}
+<LiveSchoolsSection />
+
         {/* 🔥 PRICING */}
-        <section
-          id="pricing"
-          className="py-20 px-6 bg-gray-100 text-center"
-        >
+        <section className="py-20 px-6 bg-gray-100 text-center">
           <motion.div
             initial="hidden"
             whileInView="show"
@@ -148,8 +179,8 @@ const Home = () => {
                 <motion.div
                   key={i}
                   variants={fadeUp}
-                  whileHover={{ scale: 1.05 }}
-                  className="p-6 bg-white rounded-xl shadow-lg"
+                  whileHover={{ scale: 1.07 }}
+                  className="p-6 bg-white rounded-xl shadow-lg border hover:border-blue-500 transition"
                 >
                   <h3 className="font-bold text-xl">{plan.name}</h3>
                   <p className="text-3xl font-extrabold mt-4">{plan.price}</p>
@@ -164,28 +195,6 @@ const Home = () => {
           </motion.div>
         </section>
 
-        {/* 🔥 ABOUT */}
-        <section
-          id="about"
-          className="py-20 px-6 max-w-5xl mx-auto text-center"
-        >
-          <motion.div
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true }}
-            variants={fadeUp}
-          >
-            <h2 className="text-3xl font-bold">
-              Built for the Future of Education
-            </h2>
-
-            <p className="mt-6 text-gray-600">
-              SkyForge Technologies is designed to empower schools with modern tools,
-              enabling better management, improved communication, and seamless
-              operations across all levels.
-            </p>
-          </motion.div>
-        </section>
 
         {/* 🔥 CTA */}
         <section className="py-20 px-6 text-center bg-blue-600 text-white">
@@ -203,9 +212,11 @@ const Home = () => {
             </p>
 
             <Link to="/register">
-              <Button className="mt-6 px-6 py-3 bg-white text-blue-600 hover:bg-gray-100">
-                Get Started Now
-              </Button>
+              <motion.div whileHover={{ scale: 1.05 }}>
+                <Button className="mt-6 px-6 py-3 bg-white text-blue-600 hover:bg-gray-100">
+                  Get Started Now
+                </Button>
+              </motion.div>
             </Link>
           </motion.div>
         </section>

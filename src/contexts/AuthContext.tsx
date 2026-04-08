@@ -113,19 +113,34 @@ const fetchProfile = async (userId: string): Promise<Profile | null> => {
 };
 
   // 🔹 Logout
-  const logout = async () => {
+const logout = async () => {
   try {
-    await supabase.auth.signOut();
+    setLoading(true);
 
-    // 🔥 Force clear everything immediately
+    // 🔥 Sign out from Supabase
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      console.error("Supabase logout error:", error);
+    }
+
+    // 🔥 Clear local state immediately
     setUser(null);
     setProfile(null);
     setRoles([]);
 
-    // Optional: clear storage
+    // 🔥 Clear any stored data
     localStorage.removeItem("lastEmail");
+
+    // 🔥 Optional: clear all storage if needed
+    // localStorage.clear();
+
+    // 🔥 Force redirect to login
+    window.location.href = "/login";
   } catch (err) {
     console.error("Logout error:", err);
+  } finally {
+    setLoading(false);
   }
 };
 

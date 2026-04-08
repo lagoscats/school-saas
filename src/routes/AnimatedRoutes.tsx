@@ -1,24 +1,27 @@
 import { Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 
-import ProtectedRoute from "@/routes/ProtectedRoute";
+import About from "@/pages/public/About";
+import Contact from "@/pages/public/Contact";
+import Features from "@/pages/public/Features";
+import Pricing from "@/pages/public/Pricing";
+
+import Home from "@/pages/public/Home";
+import Login from "@/pages/public/Login";
+import Register from "@/pages/public/Register";
+import Profile from "@/pages/public/Profile";
+
+import SchoolWebsite from "@/components/schools/SchoolWebsite"; // ✅ ADD THIS
 
 import MainLayout from "@/layouts/MainLayout";
 import DashboardLayout from "@/layouts/DashboardLayout";
 
-/* Public Pages */
-import Home from "@/pages/public/Home";
-import Login from "@/pages/public/Login";
-import About from "@/pages/public/About";
-import Pricing from "@/pages/public/Pricing";
-import Features from "@/pages/public/Features";
-
-/* Dashboard Pages */
 import DashboardHome from "@/pages/dashboard/DashboardHome";
 import Schools from "@/pages/dashboard/Schools";
+import Users from "@/pages/dashboard/Users";
+import PlatformSettings from "@/pages/dashboard/PlatformSettings";
 
-/* Optional 404 Page */
-import NotFound from "@/pages/public/NotFound";
+import ProtectedRoute from "@/routes/ProtectedRoute";
 
 const AnimatedRoutes = () => {
   const location = useLocation();
@@ -26,31 +29,39 @@ const AnimatedRoutes = () => {
   return (
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
-        
-        {/* ✅ PUBLIC ROUTES WITH MAIN LAYOUT */}
+
+        {/* ================= PUBLIC ROUTES ================= */}
         <Route element={<MainLayout />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/pricing" element={<Pricing />} />
-          <Route path="/features" element={<Features />} />
+          <Route index element={<Home />} />
+          <Route path="login" element={<Login />} />
+          <Route path="register" element={<Register />} />
+          <Route path="about" element={<About />} />
+          <Route path="contact" element={<Contact />} />
+          <Route path="features" element={<Features />} />
+          <Route path="pricing" element={<Pricing />} />
+
+          {/* ✅ ADD THIS ROUTE */}
+          <Route path="schools/:slug" element={<SchoolWebsite />} />
         </Route>
 
-        {/* ✅ PROTECTED DASHBOARD ROUTES */}
+        {/* ================= DASHBOARD ROUTES ================= */}
         <Route
-          path="/dashboard"
+          path="dashboard"
           element={
-            <ProtectedRoute requiredRoles={["super_admin", "school_admin"]}>
+            <ProtectedRoute>
               <DashboardLayout />
             </ProtectedRoute>
           }
         >
           <Route index element={<DashboardHome />} />
           <Route path="schools" element={<Schools />} />
+          <Route path="users" element={<Users />} />
+          <Route path="settings" element={<PlatformSettings />} />
+          <Route path="profile" element={<Profile />} />
         </Route>
 
-        {/* ✅ 404 FALLBACK */}
-        <Route path="*" element={<NotFound />} />
+        {/* ================= FALLBACK ================= */}
+        <Route path="*" element={<div className="p-6 text-center">Page Not Found</div>} />
 
       </Routes>
     </AnimatePresence>
